@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纠结决策器 · Weighted Decision Maker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 8.5 17.5 19.5 6.5 19.5 3 8.5 12 2"></polygon>
+            <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div class="title-wrap">
+          <input
+            type="text"
+            id="decisionTitleInput"
+            class="title-input"
+            aria-label="决策主题"
+            placeholder="输入你想做决定的问题…"
+            maxlength="60"
+          >
+          <span class="title-sub">带权重的纠结决策器 · 数据完全留在本地与链接中</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="select-wrap" aria-label="选择场景模板">
+          <span class="select-prefix">模板</span>
+          <select id="templateSelect" class="control-select"></select>
+        </label>
+
+        <button type="button" id="exportMdBtn" class="btn btn-secondary" title="导出为 Markdown 对比表格">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>导出 MD</span>
+        </button>
+
+        <button type="button" id="shareBtn" class="btn btn-primary" title="将当前权重与打分编码为链接并复制">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>复制分享链接</span>
+        </button>
+
+        <button type="button" id="resetBtn" class="btn btn-ghost" title="清空为空白决策表">
+          清空重置
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-icon" title="切换浅色/深色主题" aria-label="切换主题">
+          <span id="themeIcon">◑</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Weighted Matrix Editor -->
+      <section class="panel matrix-panel" aria-label="权重与打分矩阵">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">权重与打分矩阵</h2>
+            <p class="panel-hint">
+              权重与评分范围 1–10 分 · 支持 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd> 快速录入
+            </p>
+          </div>
+          <div class="panel-head-actions">
+            <button type="button" id="addCriterionBtn" class="btn btn-ghost btn-sm">+ 评估维度</button>
+            <button type="button" id="addOptionBtn" class="btn btn-secondary btn-sm">+ 候选项</button>
+          </div>
+        </div>
+
+        <div class="matrix-scroll">
+          <table class="decision-matrix" id="matrixTable">
+            <thead id="matrixHead"></thead>
+            <tbody id="matrixBody"></tbody>
+            <tfoot id="matrixFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="matrix-footnote">
+          <span class="footnote-item">
+            <span class="leader-dot-sample" aria-hidden="true"></span>
+            标亮单元格代表该维度的最高得分项
+          </span>
+          <span class="footnote-item" id="matrixStatsText"></span>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Conclusion & Dual SVG Charts -->
+      <aside class="results-column" aria-label="实时结论与可视化对比">
+        <!-- Summary Winner Card -->
+        <section class="panel summary-card" id="summaryCard"></section>
+
+        <!-- Bar Chart Card -->
+        <section class="panel chart-panel">
+          <div class="panel-head compact">
+            <div>
+              <h2 class="panel-title">加权总分对比</h2>
+              <p class="panel-hint">按加权总分自动排序，悬停可联动雷达图聚焦</p>
+            </div>
+            <span class="scale-badge">满分 10.00</span>
+          </div>
+          <div id="barChartContainer" class="chart-stage"></div>
+        </section>
+
+        <!-- Radar Chart Card -->
+        <section class="panel chart-panel">
+          <div class="panel-head compact">
+            <div>
+              <h2 class="panel-title">各维度均衡度雷达图</h2>
+              <p class="panel-hint">点击下方图例可单独开关候选项对比偏科情况</p>
+            </div>
+          </div>
+          <div id="radarChartContainer" class="chart-stage"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Markdown Export Modal -->
+  <div class="modal-backdrop hidden" id="mdModal" role="dialog" aria-modal="true" aria-labelledby="mdModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h3 id="mdModalTitle" class="modal-title">导出 Markdown 对比表</h3>
+          <p class="modal-sub">可直接粘贴到飞书文档、Notion、GitHub 或 Obsidian</p>
+        </div>
+        <button type="button" id="closeMdModalBtn" class="btn btn-icon" aria-label="关闭">✕</button>
+      </div>
+      <textarea id="mdPreviewArea" class="md-textarea" readonly spellcheck="false"></textarea>
+      <div class="modal-foot">
+        <button type="button" id="downloadMdBtn" class="btn btn-secondary">下载 .md 文件</button>
+        <button type="button" id="copyMdBtn" class="btn btn-primary">一键复制 Markdown</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Core & UI Scripts (classic defer scripts for direct file:// compatibility) -->
+  <script defer src="core/model.js"></script>
+  <script defer src="core/templates.js"></script>
+  <script defer src="core/codec.js"></script>
+  <script defer src="core/markdown.js"></script>
+  <script defer src="ui/charts.js"></script>
+  <script defer src="ui/app.js"></script>
+</body>
+</html>
